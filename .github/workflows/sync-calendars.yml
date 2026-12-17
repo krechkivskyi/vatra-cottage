@@ -1,38 +1,98 @@
-name: Sync calendar availability
+name: Sync calendars and publish Pages
 
 on:
   schedule:
     - cron: '*/30 * * * *'
+  push:
+    branches: [release]
   workflow_dispatch:
+    inputs:
+      preview:
+        description: Build only, without updating calendars or publishing
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: pages-${{ inputs.preview && 'preview' || 'production' }}
+  cancel-in-progress: false
 
 jobs:
   sync:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.preview)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.update.outputs.publish }}
     steps:
-      - name: Checkout release
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: release
-          fetch-depth: 0
-
-      - name: Update sanitized availability data
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: calendar-data
+          path: calendar
+      - id: update
+        working-directory: calendar
         env:
           BOOKING_CALENDAR_1: ${{ secrets.BOOKING_CALENDAR_1 }}
           BOOKING_CALENDAR_2: ${{ secrets.BOOKING_CALENDAR_2 }}
         run: |
-          python3 scripts/update_calendar_availability.py
-
-      - name: Commit and push changes
-        run: |
-          if [[ -n "$(git status --short data/calendar-availability.json)" ]]; then
+          file=data/calendar-availability.json
+          test -s "$file"
+          python3 ../scripts/update_calendar_availability.py
+          jq -e '.cottages | (.["1"] | type == "array") and (.["2"] | type == "array")' "$file" >/dev/null
+          if ! git diff --quiet -- "$file"; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/calendar-availability.json
+            git add "$file"
             git commit -m "Update calendar availability"
-            git push origin HEAD:release
-          else
-            echo "Немає змін для публікації."
+            git push origin HEAD:calendar-data
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif ! curl -fsS --max-time 20 "https://vatracottage.com.ua/$file" | cmp -s - "$file"; then
+            # Retry if a previous deployment failed.
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+
+  build:
+    needs: sync
+    if: >-
+      ${{ !cancelled() && needs.sync.result != 'failure' && (github.event_name != 'schedule' || needs.sync.outputs.publish == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: release
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: calendar-data
+          path: calendar
+          persist-credentials: false
+      - name: Assemble public files
+        run: |
+          mkdir -p public/data
+          cp -R images index.html script.js style.css favicon.* robots.txt CNAME public/
+          cp calendar/data/calendar-availability.json public/data/
+          jq -e '.cottages | (.["1"] | type == "array") and (.["2"] | type == "array")' public/data/calendar-availability.json >/dev/null
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result == 'success' && !inputs.preview }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
