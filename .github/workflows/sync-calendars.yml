@@ -76,7 +76,7 @@ jobs:
       - name: Assemble public files
         run: |
           mkdir -p public/data
-          cp -R images index.html script.js style.css favicon.* robots.txt CNAME public/
+          cp -R images index.html script.js style.css favicon.* robots.txt sitemap.xml CNAME public/
           cp calendar/data/calendar-availability.json public/data/
           jq -e '.cottages | (.["1"] | type == "array") and (.["2"] | type == "array")' public/data/calendar-availability.json >/dev/null
       - uses: actions/upload-pages-artifact@v4
