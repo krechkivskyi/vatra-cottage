@@ -1024,49 +1024,32 @@ const calendarLightboxContent = document.getElementById('calendarLightboxContent
 const calendarLightboxClose = document.getElementById('calendarLightboxClose');
 
 const AVAILABILITY_PATH = 'data/calendar-availability.json';
-let availabilityPromise;
+let calendarRequest = 0;
+let activeCalendar;
 
-function loadAvailability(){
-  if(!availabilityPromise){
-    availabilityPromise = fetch(AVAILABILITY_PATH, { cache: 'no-store' })
-      .then(response => {
-        if(!response.ok){
-          throw new Error(`Не вдалося завантажити дані календаря (${response.status})`);
-        }
-        return response.json();
-      })
-      .catch(error => {
-        console.error('Помилка завантаження даних календаря', error);
-        return null;
-      });
+async function loadIntervals(id){
+  const response = await fetch(AVAILABILITY_PATH, { cache: 'no-store' });
+  if(!response.ok) throw new Error('HTTP ' + response.status);
+  const data = await response.json();
+  const cottages = data && Object.hasOwn(data, 'cottages') ? data.cottages : data;
+  if(!cottages || Array.isArray(cottages) || typeof cottages !== 'object'){
+    throw new Error('Некоректний формат календаря');
   }
-  return availabilityPromise;
+  return cottages[id];
 }
 
-const busyDatesCache = new Map();
+function isCalendarDate(value){
+  if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function validInterval(interval){
+  return isCalendarDate(interval?.start) && isCalendarDate(interval.end) && interval.start < interval.end;
+}
+
 function dateKey(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function expandBusyDates(intervals){
-  const busy = new Set();
-  if(!Array.isArray(intervals)) return busy;
-  intervals.forEach(({ start, end }) => {
-    if(!start || !end) return;
-    const startDate = new Date(`${start}T00:00:00`);
-    const endDate = new Date(`${end}T00:00:00`);
-    if(Number.isNaN(startDate.valueOf()) || Number.isNaN(endDate.valueOf())) return;
-    for(const day = new Date(startDate); day < endDate; day.setDate(day.getDate() + 1)){
-      busy.add(dateKey(day));
-    }
-  });
-  return busy;
-}
-function getBusyDates(id, intervals, version){
-  const cacheKey = `${id}|${version || 'v1'}`;
-  if(!busyDatesCache.has(cacheKey)){
-    busyDatesCache.set(cacheKey, expandBusyDates(intervals));
-  }
-  return busyDatesCache.get(cacheKey);
 }
 function placeTodayBtn(calendarEl){
   const toolbar = calendarEl.querySelector('.fc-header-toolbar');
@@ -1094,16 +1077,28 @@ async function openCalendar(id){
   calendarLightbox.classList.add('open');
   document.body.style.overflow = 'hidden';
 
-  const availability = await loadAvailability();
-  const version = availability?.generatedAt || availability?.updatedAt || 'v1';
-  const intervals = availability?.cottages?.[cottageId] || availability?.[cottageId];
-
-  if(!intervals || intervals.length === 0){
+  const request = ++calendarRequest;
+  let intervals;
+  let message;
+  try {
+    intervals = await loadIntervals(cottageId);
+    if(intervals == null){
+      message = 'Дані про зайнятість цього котеджу відсутні.';
+    } else if(!Array.isArray(intervals) || !intervals.every(validInterval)){
+      message = 'Дані про зайнятість цього котеджу пошкоджені.';
+    }
+  } catch(error){
+    message = error instanceof SyntaxError ? 'Дані календаря пошкоджені.' : 'Не вдалося завантажити календар.';
+  }
+  if(request !== calendarRequest) return;
+  if(message){
     calendarLightboxContent.innerHTML = `
       <article class="calendar-card">
         <h3>Календар Котеджу #${cottageId}</h3>
-        <p class="calendar-info">Календар наразі недоступний. Спробуйте пізніше або зв'яжіться з нами телефоном.</p>
+        <p class="calendar-info">${message} Уточніть вільні дати телефоном.</p>
+        <button class="cta secondary" type="button">Спробувати ще раз</button>
       </article>`;
+    calendarLightboxContent.querySelector("button").onclick = () => openCalendar(cottageId);
     return;
   }
 
@@ -1114,7 +1109,6 @@ async function openCalendar(id){
       <div class="legend"><div class="legend-item free"><span></span> Вільно</div><div class="legend-item busy"><span></span> Зайнято</div></div>
     </article>`;
 
-  const busyDates = getBusyDates(cottageId, intervals, version);
   const calendarEl = document.getElementById('calendar');
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -1131,7 +1125,8 @@ async function openCalendar(id){
     validRange: { start, end },
     dayCellClassNames: (arg) => {
       const cls = [];
-      if (busyDates.has(dateKey(arg.date))) cls.push('occupied');
+      const day = dateKey(arg.date);
+      if (intervals.some(({ start, end }) => start <= day && day < end)) cls.push('occupied');
       const viewStart = arg.view.currentStart;
       if (
           arg.date < today &&
@@ -1155,12 +1150,18 @@ async function openCalendar(id){
       }
     }
   });
+  activeCalendar = calendar;
   calendar.render();
 }
 function closeCalendar(){
   if(!calendarLightbox || !calendarLightboxContent) return;
+  const request = ++calendarRequest;
+  const calendar = activeCalendar;
+  activeCalendar = null;
   calendarLightbox.classList.remove('open');
   setTimeout(() => {
+    calendar?.destroy();
+    if(request !== calendarRequest) return;
     calendarLightboxContent.innerHTML = '';
     document.body.style.overflow = '';
   }, MODAL_TRANSITION_MS);
