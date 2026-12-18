@@ -2,7 +2,7 @@ name: Sync calendars and publish Pages
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '7,37 * * * *'
   push:
     branches: [release]
   workflow_dispatch:
