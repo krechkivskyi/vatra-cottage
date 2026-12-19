@@ -131,7 +131,14 @@
           <input id="manualPhone" type="text" aria-label="Номер для копіювання" readonly hidden />
         </div>
         <div class="hero-card">
-          <img src="images/general/general2.jpg" alt="Вид на територію і котеджі" loading="eager" />
+          <picture>
+            <source type="image/avif" srcset="images/preview/general2-400.avif 400w, images/preview/general2-640.avif 640w, images/preview/general2-1200.avif 1200w, images/preview/general2-1800.avif 1800w"
+              sizes="(max-width: 960px) calc(100vw - 40px), (min-width: 1200px) 506px, calc(45vw - 34.2px)" />
+            <source type="image/webp" srcset="images/preview/general2-400.webp 400w, images/preview/general2-640.webp 640w, images/preview/general2-1200.webp 1200w, images/preview/general2-1800.webp 1800w"
+              sizes="(max-width: 960px) calc(100vw - 40px), (min-width: 1200px) 506px, calc(45vw - 34.2px)" />
+            <img src="images/preview/general2.jpg" width="6615" height="3278"
+              alt="Котеджі «Ватра» й дитячий майданчик на тлі лісистих пагорбів" loading="eager" fetchpriority="high" />
+          </picture>
         </div>
       </div>
     </section>
@@ -213,14 +220,70 @@
             <div class="card-gallery">
               <button class="prev" aria-label="Попереднє фото">‹</button>
               <button class="next" aria-label="Наступне фото">›</button>
-              <img src="images/cottage1/cottage1-1.jpg" alt="Котедж #1 фото 1" loading="lazy" class="active" />
-              <img src="images/cottage1/cottage1-2.jpg" alt="Котедж #1 фото 2" loading="lazy" />
-              <img src="images/cottage1/cottage1-3.jpg" alt="Котедж #1 фото 3" loading="lazy" />
-              <img src="images/cottage1/cottage1-4.jpg" alt="Котедж #1 фото 4" loading="lazy" />
-              <img src="images/cottage1/cottage1-5.jpg" alt="Котедж #1 фото 5" loading="lazy" />
-              <img src="images/cottage1/cottage1-6.jpg" alt="Котедж #1 фото 6" loading="lazy" />
-              <img src="images/cottage1/cottage1-7.jpg" alt="Котедж #1 фото 7" loading="lazy" />
-              <img src="images/cottage1/cottage1-8.jpg" alt="Котедж #1 фото 8" loading="lazy" />
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-1-400.avif 400w, images/preview/cottage1-1-640.avif 640w, images/preview/cottage1-1-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-1-400.webp 400w, images/preview/cottage1-1-640.webp 640w, images/preview/cottage1-1-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-1.jpg" data-full="images/cottage1/cottage1-1.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Кухня з дерев’яними шафами, холодильником і телевізором" loading="lazy" class="active" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-2-400.avif 400w, images/preview/cottage1-2-640.avif 640w, images/preview/cottage1-2-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-2-400.webp 400w, images/preview/cottage1-2-640.webp 640w, images/preview/cottage1-2-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-2.jpg" data-full="images/cottage1/cottage1-2.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Передпокій із входом до спальні" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-3-400.avif 400w, images/preview/cottage1-3-640.avif 640w, images/preview/cottage1-3-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-3-400.webp 400w, images/preview/cottage1-3-640.webp 640w, images/preview/cottage1-3-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-3.jpg" data-full="images/cottage1/cottage1-3.jpg" width="4437" height="3168"
+                  alt="Котедж №1. Спальня з двоспальним ліжком і комодом" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-4-400.avif 400w, images/preview/cottage1-4-640.avif 640w, images/preview/cottage1-4-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-4-400.webp 400w, images/preview/cottage1-4-640.webp 640w, images/preview/cottage1-4-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-4.jpg" data-full="images/cottage1/cottage1-4.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Ванна кімната з душем та умивальником" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-5-400.avif 400w, images/preview/cottage1-5-640.avif 640w, images/preview/cottage1-5-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-5-400.webp 400w, images/preview/cottage1-5-640.webp 640w, images/preview/cottage1-5-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-5.jpg" data-full="images/cottage1/cottage1-5.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Мансардна спальня із зеленою постіллю" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-6-400.avif 400w, images/preview/cottage1-6-640.avif 640w, images/preview/cottage1-6-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-6-400.webp 400w, images/preview/cottage1-6-640.webp 640w, images/preview/cottage1-6-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-6.jpg" data-full="images/cottage1/cottage1-6.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Односпальне ліжко біля вікна на мансарді" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-7-400.avif 400w, images/preview/cottage1-7-640.avif 640w, images/preview/cottage1-7-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-7-400.webp 400w, images/preview/cottage1-7-640.webp 640w, images/preview/cottage1-7-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-7.jpg" data-full="images/cottage1/cottage1-7.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Двоспальне ліжко під похилою стелею" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage1-8-400.avif 400w, images/preview/cottage1-8-640.avif 640w, images/preview/cottage1-8-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage1-8-400.webp 400w, images/preview/cottage1-8-640.webp 640w, images/preview/cottage1-8-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage1-8.jpg" data-full="images/cottage1/cottage1-8.jpg" width="4752" height="3168"
+                  alt="Котедж №1. Вихід зі спальні до сходів на мансарді" loading="lazy" />
+              </picture>
             </div>
             <div class="card-body">
               <h2 class="card-title">Котедж #1 <span class="badge">до 6 гостей</span></h2>
@@ -237,14 +300,70 @@
             <div class="card-gallery">
               <button class="prev" aria-label="Попереднє фото">‹</button>
               <button class="next" aria-label="Наступне фото">›</button>
-              <img src="images/cottage2/cottage2-1.jpg" alt="Котедж #2 фото 1" loading="lazy" class="active" />
-              <img src="images/cottage2/cottage2-2.jpg" alt="Котедж #2 фото 2" loading="lazy" />
-              <img src="images/cottage2/cottage2-3.jpg" alt="Котедж #2 фото 3" loading="lazy" />
-              <img src="images/cottage2/cottage2-4.jpg" alt="Котедж #2 фото 4" loading="lazy" />
-              <img src="images/cottage2/cottage2-5.jpg" alt="Котедж #2 фото 5" loading="lazy" />
-              <img src="images/cottage2/cottage2-6.jpg" alt="Котедж #2 фото 6" loading="lazy" />
-              <img src="images/cottage2/cottage2-7.jpg" alt="Котедж #2 фото 7" loading="lazy" />
-              <img src="images/cottage2/cottage2-8.jpg" alt="Котедж #2 фото 8" loading="lazy" />
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-1-400.avif 400w, images/preview/cottage2-1-640.avif 640w, images/preview/cottage2-1-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-1-400.webp 400w, images/preview/cottage2-1-640.webp 640w, images/preview/cottage2-1-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-1.jpg" data-full="images/cottage2/cottage2-1.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Освітлений балкон зі столом і табуретами" loading="lazy" class="active" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-2-400.avif 400w, images/preview/cottage2-2-640.avif 640w, images/preview/cottage2-2-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-2-400.webp 400w, images/preview/cottage2-2-640.webp 640w, images/preview/cottage2-2-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-2.jpg" data-full="images/cottage2/cottage2-2.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Вітальня з кріслами біля сходів" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-3-400.avif 400w, images/preview/cottage2-3-640.avif 640w, images/preview/cottage2-3-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-3-400.webp 400w, images/preview/cottage2-3-640.webp 640w, images/preview/cottage2-3-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-3.jpg" data-full="images/cottage2/cottage2-3.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Вітальня з каміном і м’якими меблями" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-4-400.avif 400w, images/preview/cottage2-4-640.avif 640w, images/preview/cottage2-4-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-4-400.webp 400w, images/preview/cottage2-4-640.webp 640w, images/preview/cottage2-4-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-4.jpg" data-full="images/cottage2/cottage2-4.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Санвузол з умивальником і дзеркалом" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-5-400.avif 400w, images/preview/cottage2-5-640.avif 640w, images/preview/cottage2-5-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-5-400.webp 400w, images/preview/cottage2-5-640.webp 640w, images/preview/cottage2-5-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-5.jpg" data-full="images/cottage2/cottage2-5.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Спальня з телевізором і вікном" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-6-400.avif 400w, images/preview/cottage2-6-640.avif 640w, images/preview/cottage2-6-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-6-400.webp 400w, images/preview/cottage2-6-640.webp 640w, images/preview/cottage2-6-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-6.jpg" data-full="images/cottage2/cottage2-6.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Обідня зона біля каміна" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-7-400.avif 400w, images/preview/cottage2-7-640.avif 640w, images/preview/cottage2-7-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-7-400.webp 400w, images/preview/cottage2-7-640.webp 640w, images/preview/cottage2-7-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-7.jpg" data-full="images/cottage2/cottage2-7.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Кухня з обіднім столом і холодильником" loading="lazy" />
+              </picture>
+              <picture>
+                <source type="image/avif" srcset="images/preview/cottage2-8-400.avif 400w, images/preview/cottage2-8-640.avif 640w, images/preview/cottage2-8-1200.avif 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <source type="image/webp" srcset="images/preview/cottage2-8-400.webp 400w, images/preview/cottage2-8-640.webp 640w, images/preview/cottage2-8-1200.webp 1200w"
+                  sizes="(max-width: 699.98px) calc(100vw - 40px), (min-width: 1200px) 570px, calc(50vw - 30px)" />
+                <img src="images/preview/cottage2-8.jpg" data-full="images/cottage2/cottage2-8.jpg" width="4752" height="3168"
+                  alt="Котедж №2. Сауна з дерев’яними лавами та кам’янкою" loading="lazy" />
+              </picture>
             </div>
             <div class="card-body">
               <h2 class="card-title">Котедж #2 <span class="badge">до 4 гостей</span></h2>
@@ -276,11 +395,46 @@
           <p class="muted">Атмосфера всередині та навколо</p>
         </div>
         <div class="masonry" id="galleryGrid">
-          <img src="images/general/general1.jpg" alt="Гірський пейзаж" loading="lazy" />
-          <img src="images/general/general2.jpg" alt="Інтер'єр з деревом" loading="lazy" />
-          <img src="images/general/general3.jpg" alt="Ранок у тумані" loading="lazy" />
-          <img src="images/general/general4.jpg" alt="Кухня в котеджі" loading="lazy" />
-          <img src="images/general/general5.jpg" alt="Ліс поруч" loading="lazy" />
+          <picture>
+            <source type="image/avif" srcset="images/preview/general1-400.avif 400w, images/preview/general1-640.avif 640w, images/preview/general1-1200.avif 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <source type="image/webp" srcset="images/preview/general1-400.webp 400w, images/preview/general1-640.webp 640w, images/preview/general1-1200.webp 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <img src="images/preview/general1.jpg" data-full="images/general/general1.jpg" width="5610" height="2067"
+              alt="Нічна панорама Східниці" loading="lazy" />
+          </picture>
+          <picture>
+            <source type="image/avif" srcset="images/preview/general2-400.avif 400w, images/preview/general2-640.avif 640w, images/preview/general2-1200.avif 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <source type="image/webp" srcset="images/preview/general2-400.webp 400w, images/preview/general2-640.webp 640w, images/preview/general2-1200.webp 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <img src="images/preview/general2.jpg" data-full="images/general/general2.jpg" width="6615" height="3278"
+              alt="Котеджі «Ватра» й дитячий майданчик на тлі лісистих пагорбів" loading="lazy" />
+          </picture>
+          <picture>
+            <source type="image/avif" srcset="images/preview/general3-400.avif 400w, images/preview/general3-640.avif 640w, images/preview/general3-1200.avif 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <source type="image/webp" srcset="images/preview/general3-400.webp 400w, images/preview/general3-640.webp 640w, images/preview/general3-1200.webp 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <img src="images/preview/general3.jpg" data-full="images/general/general3.jpg" width="5464" height="3070"
+              alt="Два котеджі та подвір’я з висоти" loading="lazy" />
+          </picture>
+          <picture>
+            <source type="image/avif" srcset="images/preview/general4-400.avif 400w, images/preview/general4-640.avif 640w, images/preview/general4-1200.avif 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <source type="image/webp" srcset="images/preview/general4-400.webp 400w, images/preview/general4-640.webp 640w, images/preview/general4-1200.webp 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <img src="images/preview/general4.jpg" data-full="images/general/general4.jpg" width="7367" height="2804"
+              alt="Засніжене подвір’я з гіркою та котеджами" loading="lazy" />
+          </picture>
+          <picture>
+            <source type="image/avif" srcset="images/preview/general5-400.avif 400w, images/preview/general5-640.avif 640w, images/preview/general5-1200.avif 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <source type="image/webp" srcset="images/preview/general5-400.webp 400w, images/preview/general5-640.webp 640w, images/preview/general5-1200.webp 1200w"
+              sizes="(max-width: 640px) calc(100vw - 40px), (max-width: 960px) calc(50vw - 28px), (min-width: 1200px) 376px, calc((100vw - 72px) / 3)" />
+            <img src="images/preview/general5.jpg" data-full="images/general/general5.jpg" width="4752" height="3168"
+              alt="Освітлені котеджі на тлі нічної Східниці" loading="lazy" />
+          </picture>
         </div>
       </div>
       <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Перегляд фото">
