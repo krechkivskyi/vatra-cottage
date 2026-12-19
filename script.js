@@ -8,6 +8,41 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+// Перший клік показує номер, наступні копіюють його без запуску дзвінка.
+const phoneFlip = document.getElementById('phoneFlip');
+const callLink = document.getElementById('heroCallButton');
+if (phoneFlip && callLink) {
+  const number = callLink.href.slice('tel:'.length);
+  const status = document.getElementById('phoneStatus');
+  const manual = document.getElementById('manualPhone');
+  let resetStatus;
+
+  document.getElementById('phoneNumber').textContent = number;
+  phoneFlip.hidden = false;
+  phoneFlip.addEventListener('click', async () => {
+    if (!phoneFlip.classList.contains('revealed')) {
+      phoneFlip.classList.add('revealed');
+      phoneFlip.setAttribute('aria-label', `Скопіювати номер ${number}`);
+      phoneFlip.title = 'Скопіювати номер';
+      return;
+    }
+
+    clearTimeout(resetStatus);
+    try {
+      await navigator.clipboard.writeText(number);
+      manual.hidden = true;
+      status.textContent = 'Скопійовано';
+      resetStatus = setTimeout(() => { status.textContent = ''; }, 2000);
+    } catch {
+      status.textContent = 'Скопіюйте номер вручну';
+      manual.value = number;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+  });
+}
+
 // Мобільне меню
 const menuBtn = document.getElementById('menuBtn');
 const menu = document.getElementById('menu');

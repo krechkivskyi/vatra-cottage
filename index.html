@@ -102,9 +102,22 @@
           <p>Свіже повітря, краєвиди Карпат і справжня тиша. Оберіть котедж і забронюйте відпочинок на який так чекали.</p>
           <div class="actions">
             <a class="cta" href="tel:+380679466449" id="heroCallButton">Зателефонувати</a>
+            <button class="cta phone-flip" id="phoneFlip" type="button" hidden>
+              <span class="phone-faces">
+                <span>Показати номер</span>
+                <span class="phone-back" aria-hidden="true">
+                  <span id="phoneNumber"></span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="8" y="8" width="13" height="13" rx="2"/>
+                    <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>
+                  </svg>
+                </span>
+              </span>
+            </button>
             <button class="cta secondary" id="faqBtn" type="button">Часті запитання</button>
           </div>
-          <p class="booking-phone">Телефон для бронювання <span>+38 (067) 94-66-449</span></p>
+          <div id="phoneStatus" role="status"></div>
+          <input id="manualPhone" type="text" aria-label="Номер для копіювання" readonly hidden />
         </div>
         <div class="hero-card">
           <img src="images/general/general2.jpg" alt="Вид на територію і котеджі" loading="eager" />
