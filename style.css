@@ -9,6 +9,7 @@
   --ring: rgba(214, 64, 69, 0.25);
   --shadow: 0 10px 25px rgba(0,0,0,.08);
   --radius: 16px;
+  --header-height: 64px;
   --container: 1200px;
 }
 * { box-sizing: border-box; }
@@ -18,7 +19,7 @@ body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, 'Helvetica Neue', Arial, sans-serif;
   color: var(--text);
   background: var(--bg);
-  padding-top: 64px;
+  padding-top: var(--header-height);
 }
 a { color: var(--brand); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -39,7 +40,7 @@ header {
   backdrop-filter: blur(8px);
   border-bottom: 1px solid #e2ddd5;
 }
-.nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.nav { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .brand-logo {
   width: 28px;
@@ -90,53 +91,14 @@ header {
   box-shadow: var(--shadow);
   transition: background-color 0.3s, transform 0.2s;
 }
-.cta.cta-flip {
-  perspective: 900px;
-}
-.cta-flip-inner {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-width: max-content;
-  transform-style: preserve-3d;
-  transform: rotateX(0deg);
-  transition: transform 0.45s cubic-bezier(0.4, 0.2, 0.2, 1);
-  will-change: transform;
-}
-.cta-face {
-  grid-area: 1 / 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  backface-visibility: hidden;
-  pointer-events: none;
-  transform: translateZ(0);
-  -webkit-font-smoothing: antialiased;
-}
-.cta-face-back {
-  transform: rotateX(180deg);
-}
-.cta.cta-number-shown .cta-flip-inner {
-  transform: rotateX(180deg);
-}
-.cta-number-shown {
-  background: var(--brand);
-  color: #fff;
-  border: none;
-  font-variant-numeric: tabular-nums;
+.hero .booking-phone { margin: 14px 0 0; font-size: 16px; }
+.booking-phone span {
+  display: inline-block;
+  color: var(--text);
+  font-weight: 600;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cta-flip-inner {
-    transition: none;
-  }
-}
-
-.cta-number-shown:hover,
-.cta-number-shown:focus {
-  color: #fff;
+  -webkit-user-select: all;
+  user-select: all;
 }
 .cta.secondary { background: #fdeaea; color: var(--brand-2); }
 .cta:hover,
@@ -159,14 +121,21 @@ header {
 .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Sections */
-section { padding: 64px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+section {
+  --section-padding: 64px;
+  padding: var(--section-padding) 0;
+  scroll-margin-top: calc(var(--header-height) + 16px - var(--section-padding));
+}
 .section-head { display: grid; gap: 4px; margin-bottom: 26px; }
 .section-head h2 { font-size: clamp(22px, 3vw, 36px); margin: 0; }
 .section-head p { margin: 0; font-weight: 400; font-style: italic; }
 .muted { color: var(--muted); }
 
 /* Cottages grid */
-.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .card { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
 .card-gallery {
   position: relative;
@@ -632,7 +601,7 @@ footer .footer-link:focus {
   .menu {
     display: flex;
     position: absolute;
-    top: 64px;
+    top: var(--header-height);
     left: 0;
     right: 0;
     background: white;
@@ -652,7 +621,7 @@ footer .footer-link:focus {
     pointer-events: auto;
   }
   .hamburger { display: inline-flex; }
-  section { padding: 48px 0; }
+  section { --section-padding: 48px; }
   .masonry { column-count: 1; }
   .map { height: 300px; }
   .contact-card { grid-template-columns: 1fr; }

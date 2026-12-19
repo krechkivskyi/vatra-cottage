@@ -8,118 +8,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Логіка показу номера телефону на десктопі
-const heroCallButton = document.getElementById('heroCallButton');
-if (heroCallButton) {
-  const callMediaQuery = window.matchMedia('(max-width: 480px)');
-  const callHref = heroCallButton.getAttribute('href') || '';
-  const phoneNumber = callHref.startsWith('tel:') ? callHref.replace('tel:', '') : '';
-  const originalLabel = heroCallButton.textContent?.trim() || 'Зателефонувати';
-  let isNumberShown = false;
-
-  heroCallButton.classList.add('cta-flip');
-
-  const flipInner = document.createElement('span');
-  flipInner.className = 'cta-flip-inner';
-
-  const frontFace = document.createElement('span');
-  frontFace.className = 'cta-face cta-face-front';
-  frontFace.textContent = originalLabel;
-  frontFace.setAttribute('aria-hidden', 'true');
-
-  const backFace = document.createElement('span');
-  backFace.className = 'cta-face cta-face-back';
-  backFace.textContent = phoneNumber;
-  backFace.setAttribute('aria-hidden', 'true');
-
-  flipInner.append(frontFace, backFace);
-  heroCallButton.textContent = '';
-  heroCallButton.append(flipInner);
-  heroCallButton.setAttribute('aria-label', originalLabel);
-  heroCallButton.setAttribute('aria-pressed', 'false');
-
-  const resetCallButton = () => {
-    frontFace.textContent = originalLabel;
-    heroCallButton.classList.remove('cta-number-shown');
-    heroCallButton.setAttribute('aria-label', originalLabel);
-    heroCallButton.setAttribute('aria-pressed', 'false');
-    isNumberShown = false;
-  };
-
-  const showPhoneNumber = () => {
-    if (!phoneNumber) return;
-    backFace.textContent = phoneNumber;
-    heroCallButton.classList.add('cta-number-shown');
-    heroCallButton.setAttribute('aria-label', phoneNumber);
-    heroCallButton.setAttribute('aria-pressed', 'true');
-    isNumberShown = true;
-  };
-
-  heroCallButton.addEventListener('click', (event) => {
-    if (callMediaQuery.matches) {
-      resetCallButton();
-      return;
-    }
-
-    event.preventDefault();
-    if (!isNumberShown) {
-      showPhoneNumber();
-    } else {
-      resetCallButton();
-    }
-  });
-
-  heroCallButton.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      heroCallButton.click();
-    }
-  });
-
-  const handleViewportChange = (event) => {
-    if (event.matches) {
-      resetCallButton();
-    }
-  };
-
-  handleViewportChange(callMediaQuery);
-  if (typeof callMediaQuery.addEventListener === 'function') {
-    callMediaQuery.addEventListener('change', handleViewportChange);
-  } else if (typeof callMediaQuery.addListener === 'function') {
-    callMediaQuery.addListener(handleViewportChange);
-  }
-}
-
 // Мобільне меню
 const menuBtn = document.getElementById('menuBtn');
 const menu = document.getElementById('menu');
-menuBtn?.addEventListener('click', () => {
-  if (!menu || !menuBtn) return;
-  menu.classList.toggle('open');
-  const newState = menu.classList.contains('open');
-  menuBtn.setAttribute('aria-expanded', String(newState));
-});
+function setMenuOpen(open) {
+  menu?.classList.toggle('open', open);
+  menuBtn?.setAttribute('aria-expanded', String(open));
+  menuBtn?.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+}
 
-// Плавний скрол до секцій з урахуванням висоти хедера
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    if(id && id.length > 1){
-      const target = document.querySelector(id);
-      if(target){
-        e.preventDefault();
-
-        const headerHeight = document.querySelector('header')?.offsetHeight || 0;
-        const paddingTop = parseFloat(getComputedStyle(target).paddingTop) || 0;
-        const margin = 16; // невеликий відступ під хедером
-        const elementTop = target.getBoundingClientRect().top + window.pageYOffset;
-        const offset = elementTop - headerHeight - margin + paddingTop;
-
-        window.scrollTo({ top: offset, behavior: 'smooth' });
-        menu?.classList.remove('open');
-      }
-    }
-  });
+menuBtn?.addEventListener('click', () => setMenuOpen(!menu?.classList.contains('open')));
+menu?.addEventListener('click', event => {
+  if (event.target.closest('a')) setMenuOpen(false);
 });
 
 // Підсвічування пунктів меню при скролі
