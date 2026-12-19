@@ -133,7 +133,7 @@ header {
   background: #fcd5d5;
 }
 .hero-card { position: relative; background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
-.hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-card img { width: 100%; height: auto; display: block; }
 
 /* Sections */
 @media (prefers-reduced-motion: no-preference) {
@@ -183,6 +183,7 @@ section {
 .masonry { column-count: 3; column-gap: 16px; }
 .masonry img {
   width: 100%;
+  height: auto;
   margin: 0 0 16px;
   border-radius: 12px;
   box-shadow: var(--shadow);

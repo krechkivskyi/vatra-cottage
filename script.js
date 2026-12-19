@@ -164,6 +164,7 @@ const lightboxNext = document.getElementById('lightboxNext');
 let lbImages = [];
 let lbIndex = 0;
 let isLightboxTransitioning = false;
+let lightboxSession = 0;
 
 let zoom = 1;
 let offsetX = 0, offsetY = 0;
@@ -252,6 +253,7 @@ function preloadLightboxImage(src){
 
 async function transitionLightboxImage(src, alt, direction = 0, isInitial = false){
   if(!lightboxImg) return;
+  const session = lightboxSession;
   const frame = lightboxFrame;
   const applyImage = () => {
     lightboxImg.src = src;
@@ -263,7 +265,7 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
 
   if(!frame){
     await preloadLightboxImage(src);
-    applyImage();
+    if(session === lightboxSession) applyImage();
     return;
   }
 
@@ -286,6 +288,7 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
       frame.style.transition = slideTransition;
       const exitPromise = waitForTransitionEnd(frame, 420);
       requestAnimationFrame(() => {
+        if(session !== lightboxSession) return;
         frame.style.transform = `translateX(${exitOffset})`;
         frame.style.opacity = '0';
       });
@@ -294,6 +297,7 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
       await preloadLightboxImage(src);
     }
 
+    if(session !== lightboxSession) return;
     applyImage();
 
     frame.style.transition = 'none';
@@ -303,16 +307,19 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
     frame.style.transition = slideTransition;
     const enterPromise = waitForTransitionEnd(frame, 420);
     requestAnimationFrame(() => {
+      if(session !== lightboxSession) return;
       frame.style.transform = 'translateX(0)';
       frame.style.opacity = '1';
     });
     await enterPromise;
   } finally {
-    frame.style.transition = '';
-    frame.style.transform = '';
-    frame.style.opacity = '';
-    frame.classList.remove('is-transitioning');
-    isLightboxTransitioning = false;
+    if(session === lightboxSession){
+      frame.style.transition = '';
+      frame.style.transform = '';
+      frame.style.opacity = '';
+      frame.classList.remove('is-transitioning');
+      isLightboxTransitioning = false;
+    }
   }
 }
 
@@ -325,6 +332,8 @@ function openLightbox(src, alt, direction = 0){
 }
 function closeLightbox(){
   if (!lightbox || !lightboxImg) return;
+  // Ignore pending loads and cleanup from an earlier gallery.
+  const session = ++lightboxSession;
   lightbox.classList.remove('open');
   document.body.style.overflow = '';
   if(lightboxFrame){
@@ -338,13 +347,15 @@ function closeLightbox(){
   }
   isLightboxTransitioning = false;
   setTimeout(() => {
-    lightboxImg.src = '';
+    if(session !== lightboxSession) return;
+    lightboxImg.removeAttribute('src');
     lbImages = [];
     resetZoom();
   }, MODAL_TRANSITION_MS);
 }
 
 function openGallery(images, start=0){
+  lightboxSession++;
   lbImages = images;
   lbIndex = start;
   openLightbox(lbImages[lbIndex].src, lbImages[lbIndex].alt, 0);
@@ -361,11 +372,15 @@ function showNext(step){
   openLightbox(lbImages[lbIndex].src, lbImages[lbIndex].alt, direction);
 }
 
+function lightboxPhoto(img) {
+  return { src: img.dataset.full, alt: img.alt };
+}
+
 gallery?.addEventListener('click', (e) => {
   const t = e.target;
   if(t && t.tagName === 'IMG'){
     const imgs = Array.from(gallery.querySelectorAll('img'));
-    const arr = imgs.map(img => ({src: img.src, alt: img.alt}));
+    const arr = imgs.map(lightboxPhoto);
     const idx = imgs.indexOf(t);
     openGallery(arr, idx);
     trackAction('gallery_open', 'gallery');
@@ -476,7 +491,7 @@ document.querySelectorAll('.card-gallery').forEach(gal => {
   gal.querySelector('.prev')?.addEventListener('click', (e)=>{ e.stopPropagation(); idx=(idx-1+imgs.length)%imgs.length; show(idx); });
   gal.querySelector('.next')?.addEventListener('click', (e)=>{ e.stopPropagation(); idx=(idx+1)%imgs.length; show(idx); });
   gal.addEventListener('click', () => {
-    const arr = Array.from(imgs).map(img => ({src: img.src, alt: img.alt}));
+    const arr = Array.from(imgs, lightboxPhoto);
     openGallery(arr, idx);
     trackAction('gallery_open', 'card', gal.closest('.card')?.querySelector('.price-btn')?.dataset.cottage);
   });
