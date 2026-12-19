@@ -1,3 +1,30 @@
+// Передаємо тільки назву дії, місце на сторінці та відомий номер котеджу.
+function trackAction(name, placement, cottage) {
+  const params = { placement };
+  if (cottage === '1' || cottage === '2') params.cottage_id = cottage;
+  try {
+    window.gtag?.('event', name, params);
+  } catch {
+    // Збій аналітики не має переривати дію гостя.
+  }
+}
+
+// Автоматичний обробник GA4 на document додає link_url з номером Viber.
+// Зберігаємо стандартний перехід браузера, зупиняємо лише спливання події.
+function trackLinks(selector, name, placement) {
+  document.querySelectorAll(selector).forEach(link => {
+    link.addEventListener('click', event => {
+      event.stopPropagation();
+      trackAction(name, placement);
+    });
+    link.addEventListener('auxclick', event => event.stopPropagation());
+  });
+}
+trackLinks('#heroCallButton', 'phone_click', 'hero');
+trackLinks('#contacts a[href^="tel:"]', 'phone_click', 'contacts');
+trackLinks('a[href^="viber:"]', 'viber_click', 'contacts');
+trackLinks('#mapLink', 'map_click', 'contacts');
+
 // Роки у футері
 document.addEventListener('DOMContentLoaded', () => {
   const y = document.getElementById('year');
@@ -8,118 +35,79 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Логіка показу номера телефону на десктопі
-const heroCallButton = document.getElementById('heroCallButton');
-if (heroCallButton) {
-  const callMediaQuery = window.matchMedia('(max-width: 480px)');
-  const callHref = heroCallButton.getAttribute('href') || '';
-  const phoneNumber = callHref.startsWith('tel:') ? callHref.replace('tel:', '') : '';
-  const originalLabel = heroCallButton.textContent?.trim() || 'Зателефонувати';
-  let isNumberShown = false;
+// На смартфоні залишаємо прямий дзвінок в обох орієнтаціях.
+const phoneFlip = document.getElementById('phoneFlip');
+const callLink = document.getElementById('heroCallButton');
+if (phoneFlip && callLink) {
+  const number = callLink.href.slice('tel:'.length);
+  const status = document.getElementById('phoneStatus');
+  const manual = document.getElementById('manualPhone');
+  const phoneScreen = window.matchMedia(
+    '(pointer: coarse) and (max-width: 540px), (pointer: coarse) and (max-height: 540px)'
+  );
+  function updateCallAction() {
+    callLink.hidden = !phoneScreen.matches;
+    phoneFlip.hidden = phoneScreen.matches;
+    if (phoneScreen.matches) {
+      manual.hidden = true;
+      status.textContent = '';
+    }
+  }
 
-  heroCallButton.classList.add('cta-flip');
-
-  const flipInner = document.createElement('span');
-  flipInner.className = 'cta-flip-inner';
-
-  const frontFace = document.createElement('span');
-  frontFace.className = 'cta-face cta-face-front';
-  frontFace.textContent = originalLabel;
-  frontFace.setAttribute('aria-hidden', 'true');
-
-  const backFace = document.createElement('span');
-  backFace.className = 'cta-face cta-face-back';
-  backFace.textContent = phoneNumber;
-  backFace.setAttribute('aria-hidden', 'true');
-
-  flipInner.append(frontFace, backFace);
-  heroCallButton.textContent = '';
-  heroCallButton.append(flipInner);
-  heroCallButton.setAttribute('aria-label', originalLabel);
-  heroCallButton.setAttribute('aria-pressed', 'false');
-
-  const resetCallButton = () => {
-    frontFace.textContent = originalLabel;
-    heroCallButton.classList.remove('cta-number-shown');
-    heroCallButton.setAttribute('aria-label', originalLabel);
-    heroCallButton.setAttribute('aria-pressed', 'false');
-    isNumberShown = false;
-  };
-
-  const showPhoneNumber = () => {
-    if (!phoneNumber) return;
-    backFace.textContent = phoneNumber;
-    heroCallButton.classList.add('cta-number-shown');
-    heroCallButton.setAttribute('aria-label', phoneNumber);
-    heroCallButton.setAttribute('aria-pressed', 'true');
-    isNumberShown = true;
-  };
-
-  heroCallButton.addEventListener('click', (event) => {
-    if (callMediaQuery.matches) {
-      resetCallButton();
+  document.getElementById('phoneNumber').textContent = number;
+  updateCallAction();
+  phoneScreen.addEventListener('change', updateCallAction);
+  phoneFlip.addEventListener('click', async () => {
+    if (phoneFlip.hasAttribute('aria-disabled')) return;
+    if (!phoneFlip.classList.contains('revealed')) {
+      phoneFlip.classList.remove('copied');
+      phoneFlip.classList.add('revealed');
+      phoneFlip.setAttribute('aria-label', `Скопіювати номер ${number}`);
+      phoneFlip.title = 'Скопіювати номер';
+      trackAction('phone_reveal', 'hero');
       return;
     }
 
-    event.preventDefault();
-    if (!isNumberShown) {
-      showPhoneNumber();
-    } else {
-      resetCallButton();
+    phoneFlip.setAttribute('aria-disabled', 'true');
+    try {
+      await navigator.clipboard.writeText(number);
+      trackAction('phone_copy', 'hero');
+      manual.hidden = true;
+      status.className = 'sr-only';
+      status.textContent = 'Скопійовано';
+      phoneFlip.classList.add('copied');
+      phoneFlip.removeAttribute('title');
+      phoneFlip.setAttribute('aria-label', 'Скопійовано');
+      setTimeout(() => {
+        phoneFlip.classList.remove('revealed');
+        phoneFlip.removeAttribute('aria-label');
+        phoneFlip.removeAttribute('aria-disabled');
+        status.textContent = '';
+      }, 2000);
+    } catch {
+      phoneFlip.removeAttribute('aria-disabled');
+      status.className = 'manual-copy';
+      status.textContent = 'Скопіюйте номер вручну';
+      manual.value = number;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
     }
   });
-
-  heroCallButton.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      heroCallButton.click();
-    }
-  });
-
-  const handleViewportChange = (event) => {
-    if (event.matches) {
-      resetCallButton();
-    }
-  };
-
-  handleViewportChange(callMediaQuery);
-  if (typeof callMediaQuery.addEventListener === 'function') {
-    callMediaQuery.addEventListener('change', handleViewportChange);
-  } else if (typeof callMediaQuery.addListener === 'function') {
-    callMediaQuery.addListener(handleViewportChange);
-  }
 }
 
 // Мобільне меню
 const menuBtn = document.getElementById('menuBtn');
 const menu = document.getElementById('menu');
-menuBtn?.addEventListener('click', () => {
-  if (!menu || !menuBtn) return;
-  menu.classList.toggle('open');
-  const newState = menu.classList.contains('open');
-  menuBtn.setAttribute('aria-expanded', String(newState));
-});
+function setMenuOpen(open) {
+  menu?.classList.toggle('open', open);
+  menuBtn?.setAttribute('aria-expanded', String(open));
+  menuBtn?.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
+}
 
-// Плавний скрол до секцій з урахуванням висоти хедера
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    if(id && id.length > 1){
-      const target = document.querySelector(id);
-      if(target){
-        e.preventDefault();
-
-        const headerHeight = document.querySelector('header')?.offsetHeight || 0;
-        const paddingTop = parseFloat(getComputedStyle(target).paddingTop) || 0;
-        const margin = 16; // невеликий відступ під хедером
-        const elementTop = target.getBoundingClientRect().top + window.pageYOffset;
-        const offset = elementTop - headerHeight - margin + paddingTop;
-
-        window.scrollTo({ top: offset, behavior: 'smooth' });
-        menu?.classList.remove('open');
-      }
-    }
-  });
+menuBtn?.addEventListener('click', () => setMenuOpen(!menu?.classList.contains('open')));
+menu?.addEventListener('click', event => {
+  if (event.target.closest('a')) setMenuOpen(false);
 });
 
 // Підсвічування пунктів меню при скролі
@@ -176,6 +164,7 @@ const lightboxNext = document.getElementById('lightboxNext');
 let lbImages = [];
 let lbIndex = 0;
 let isLightboxTransitioning = false;
+let lightboxSession = 0;
 
 let zoom = 1;
 let offsetX = 0, offsetY = 0;
@@ -264,6 +253,7 @@ function preloadLightboxImage(src){
 
 async function transitionLightboxImage(src, alt, direction = 0, isInitial = false){
   if(!lightboxImg) return;
+  const session = lightboxSession;
   const frame = lightboxFrame;
   const applyImage = () => {
     lightboxImg.src = src;
@@ -275,7 +265,7 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
 
   if(!frame){
     await preloadLightboxImage(src);
-    applyImage();
+    if(session === lightboxSession) applyImage();
     return;
   }
 
@@ -298,6 +288,7 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
       frame.style.transition = slideTransition;
       const exitPromise = waitForTransitionEnd(frame, 420);
       requestAnimationFrame(() => {
+        if(session !== lightboxSession) return;
         frame.style.transform = `translateX(${exitOffset})`;
         frame.style.opacity = '0';
       });
@@ -306,6 +297,7 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
       await preloadLightboxImage(src);
     }
 
+    if(session !== lightboxSession) return;
     applyImage();
 
     frame.style.transition = 'none';
@@ -315,16 +307,19 @@ async function transitionLightboxImage(src, alt, direction = 0, isInitial = fals
     frame.style.transition = slideTransition;
     const enterPromise = waitForTransitionEnd(frame, 420);
     requestAnimationFrame(() => {
+      if(session !== lightboxSession) return;
       frame.style.transform = 'translateX(0)';
       frame.style.opacity = '1';
     });
     await enterPromise;
   } finally {
-    frame.style.transition = '';
-    frame.style.transform = '';
-    frame.style.opacity = '';
-    frame.classList.remove('is-transitioning');
-    isLightboxTransitioning = false;
+    if(session === lightboxSession){
+      frame.style.transition = '';
+      frame.style.transform = '';
+      frame.style.opacity = '';
+      frame.classList.remove('is-transitioning');
+      isLightboxTransitioning = false;
+    }
   }
 }
 
@@ -337,6 +332,8 @@ function openLightbox(src, alt, direction = 0){
 }
 function closeLightbox(){
   if (!lightbox || !lightboxImg) return;
+  // Ignore pending loads and cleanup from an earlier gallery.
+  const session = ++lightboxSession;
   lightbox.classList.remove('open');
   document.body.style.overflow = '';
   if(lightboxFrame){
@@ -350,13 +347,15 @@ function closeLightbox(){
   }
   isLightboxTransitioning = false;
   setTimeout(() => {
-    lightboxImg.src = '';
+    if(session !== lightboxSession) return;
+    lightboxImg.removeAttribute('src');
     lbImages = [];
     resetZoom();
   }, MODAL_TRANSITION_MS);
 }
 
 function openGallery(images, start=0){
+  lightboxSession++;
   lbImages = images;
   lbIndex = start;
   openLightbox(lbImages[lbIndex].src, lbImages[lbIndex].alt, 0);
@@ -373,13 +372,18 @@ function showNext(step){
   openLightbox(lbImages[lbIndex].src, lbImages[lbIndex].alt, direction);
 }
 
+function lightboxPhoto(img) {
+  return { src: img.dataset.full, alt: img.alt };
+}
+
 gallery?.addEventListener('click', (e) => {
   const t = e.target;
   if(t && t.tagName === 'IMG'){
     const imgs = Array.from(gallery.querySelectorAll('img'));
-    const arr = imgs.map(img => ({src: img.src, alt: img.alt}));
+    const arr = imgs.map(lightboxPhoto);
     const idx = imgs.indexOf(t);
     openGallery(arr, idx);
+    trackAction('gallery_open', 'gallery');
   }
 });
 lightboxPrev?.addEventListener('click', (e) => {
@@ -487,8 +491,9 @@ document.querySelectorAll('.card-gallery').forEach(gal => {
   gal.querySelector('.prev')?.addEventListener('click', (e)=>{ e.stopPropagation(); idx=(idx-1+imgs.length)%imgs.length; show(idx); });
   gal.querySelector('.next')?.addEventListener('click', (e)=>{ e.stopPropagation(); idx=(idx+1)%imgs.length; show(idx); });
   gal.addEventListener('click', () => {
-    const arr = Array.from(imgs).map(img => ({src: img.src, alt: img.alt}));
+    const arr = Array.from(imgs, lightboxPhoto);
     openGallery(arr, idx);
+    trackAction('gallery_open', 'card', gal.closest('.card')?.querySelector('.price-btn')?.dataset.cottage);
   });
   show(0);
 });
@@ -877,6 +882,7 @@ const faqLightbox = document.getElementById('faqLightbox');
 const faqLightboxClose = document.getElementById('faqLightboxClose');
 
 function openFaq(){
+  trackAction('faq_open', 'hero');
   faqLightbox?.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -1012,7 +1018,10 @@ function closePrices(){
 }
 
 document.querySelectorAll('.price-btn').forEach(btn => {
-  btn.addEventListener('click', () => openPrices(btn.dataset.cottage));
+  btn.addEventListener('click', () => {
+    trackAction('prices_open', 'card', btn.dataset.cottage);
+    openPrices(btn.dataset.cottage);
+  });
 });
 priceLightboxClose?.addEventListener('click', closePrices);
 priceLightbox?.addEventListener('click', (e) => { if(e.target === priceLightbox) closePrices(); });
@@ -1024,49 +1033,54 @@ const calendarLightboxContent = document.getElementById('calendarLightboxContent
 const calendarLightboxClose = document.getElementById('calendarLightboxClose');
 
 const AVAILABILITY_PATH = 'data/calendar-availability.json';
-let availabilityPromise;
+let calendarRequest = 0;
+let activeCalendar;
+let fullCalendarPromise;
 
-function loadAvailability(){
-  if(!availabilityPromise){
-    availabilityPromise = fetch(AVAILABILITY_PATH, { cache: 'no-store' })
-      .then(response => {
-        if(!response.ok){
-          throw new Error(`Не вдалося завантажити дані календаря (${response.status})`);
-        }
-        return response.json();
-      })
-      .catch(error => {
-        console.error('Помилка завантаження даних календаря', error);
-        return null;
-      });
-  }
-  return availabilityPromise;
+function loadFullCalendar(){
+  if(fullCalendarPromise) return fullCalendarPromise;
+
+  fullCalendarPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js';
+    function fail(){
+      script.remove();
+      fullCalendarPromise = null;
+      reject(new Error('Не вдалося завантажити FullCalendar'));
+    }
+    script.onerror = fail;
+    script.onload = () => {
+      if(typeof window.FullCalendar?.Calendar !== 'function') return fail();
+      resolve();
+    };
+    document.head.appendChild(script);
+  });
+  return fullCalendarPromise;
 }
 
-const busyDatesCache = new Map();
+async function loadIntervals(id){
+  const response = await fetch(AVAILABILITY_PATH, { cache: 'no-store' });
+  if(!response.ok) throw new Error('HTTP ' + response.status);
+  const data = await response.json();
+  const cottages = data && Object.hasOwn(data, 'cottages') ? data.cottages : data;
+  if(!cottages || Array.isArray(cottages) || typeof cottages !== 'object'){
+    throw new Error('Некоректний формат календаря');
+  }
+  return cottages[id];
+}
+
+function isCalendarDate(value){
+  if(typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function validInterval(interval){
+  return isCalendarDate(interval?.start) && isCalendarDate(interval.end) && interval.start < interval.end;
+}
+
 function dateKey(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function expandBusyDates(intervals){
-  const busy = new Set();
-  if(!Array.isArray(intervals)) return busy;
-  intervals.forEach(({ start, end }) => {
-    if(!start || !end) return;
-    const startDate = new Date(`${start}T00:00:00`);
-    const endDate = new Date(`${end}T00:00:00`);
-    if(Number.isNaN(startDate.valueOf()) || Number.isNaN(endDate.valueOf())) return;
-    for(const day = new Date(startDate); day < endDate; day.setDate(day.getDate() + 1)){
-      busy.add(dateKey(day));
-    }
-  });
-  return busy;
-}
-function getBusyDates(id, intervals, version){
-  const cacheKey = `${id}|${version || 'v1'}`;
-  if(!busyDatesCache.has(cacheKey)){
-    busyDatesCache.set(cacheKey, expandBusyDates(intervals));
-  }
-  return busyDatesCache.get(cacheKey);
 }
 function placeTodayBtn(calendarEl){
   const toolbar = calendarEl.querySelector('.fc-header-toolbar');
@@ -1094,16 +1108,28 @@ async function openCalendar(id){
   calendarLightbox.classList.add('open');
   document.body.style.overflow = 'hidden';
 
-  const availability = await loadAvailability();
-  const version = availability?.generatedAt || availability?.updatedAt || 'v1';
-  const intervals = availability?.cottages?.[cottageId] || availability?.[cottageId];
-
-  if(!intervals || intervals.length === 0){
+  const request = ++calendarRequest;
+  let intervals;
+  let message;
+  try {
+    [intervals] = await Promise.all([loadIntervals(cottageId), loadFullCalendar()]);
+    if(intervals == null){
+      message = 'Дані про зайнятість цього котеджу відсутні.';
+    } else if(!Array.isArray(intervals) || !intervals.every(validInterval)){
+      message = 'Дані про зайнятість цього котеджу пошкоджені.';
+    }
+  } catch(error){
+    message = error instanceof SyntaxError ? 'Дані календаря пошкоджені.' : 'Не вдалося завантажити календар.';
+  }
+  if(request !== calendarRequest) return;
+  if(message){
     calendarLightboxContent.innerHTML = `
       <article class="calendar-card">
         <h3>Календар Котеджу #${cottageId}</h3>
-        <p class="calendar-info">Календар наразі недоступний. Спробуйте пізніше або зв'яжіться з нами телефоном.</p>
+        <p class="calendar-info">${message} Уточніть вільні дати телефоном.</p>
+        <button class="cta secondary" type="button">Спробувати ще раз</button>
       </article>`;
+    calendarLightboxContent.querySelector("button").onclick = () => openCalendar(cottageId);
     return;
   }
 
@@ -1114,7 +1140,6 @@ async function openCalendar(id){
       <div class="legend"><div class="legend-item free"><span></span> Вільно</div><div class="legend-item busy"><span></span> Зайнято</div></div>
     </article>`;
 
-  const busyDates = getBusyDates(cottageId, intervals, version);
   const calendarEl = document.getElementById('calendar');
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -1131,7 +1156,8 @@ async function openCalendar(id){
     validRange: { start, end },
     dayCellClassNames: (arg) => {
       const cls = [];
-      if (busyDates.has(dateKey(arg.date))) cls.push('occupied');
+      const day = dateKey(arg.date);
+      if (intervals.some(({ start, end }) => start <= day && day < end)) cls.push('occupied');
       const viewStart = arg.view.currentStart;
       if (
           arg.date < today &&
@@ -1155,19 +1181,28 @@ async function openCalendar(id){
       }
     }
   });
+  activeCalendar = calendar;
   calendar.render();
 }
 function closeCalendar(){
   if(!calendarLightbox || !calendarLightboxContent) return;
+  const request = ++calendarRequest;
+  const calendar = activeCalendar;
+  activeCalendar = null;
   calendarLightbox.classList.remove('open');
   setTimeout(() => {
+    calendar?.destroy();
+    if(request !== calendarRequest) return;
     calendarLightboxContent.innerHTML = '';
     document.body.style.overflow = '';
   }, MODAL_TRANSITION_MS);
 }
 
 document.querySelectorAll('.calendar-btn').forEach(btn => {
-  btn.addEventListener('click', () => openCalendar(btn.dataset.cottage));
+  btn.addEventListener('click', () => {
+    trackAction('calendar_open', 'card', btn.dataset.cottage);
+    openCalendar(btn.dataset.cottage);
+  });
 });
 calendarLightboxClose?.addEventListener('click', closeCalendar);
 calendarLightbox?.addEventListener('click', (e) => {

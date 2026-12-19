@@ -2,7 +2,7 @@ name: Sync calendars and publish Pages
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '7,37 * * * *'
   push:
     branches: [release]
   workflow_dispatch:
@@ -27,6 +27,7 @@ jobs:
       contents: write
     outputs:
       publish: ${{ steps.update.outputs.publish }}
+      source_failure: ${{ steps.update.outputs.source_failure }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -44,7 +45,14 @@ jobs:
         run: |
           file=data/calendar-availability.json
           test -s "$file"
-          python3 ../scripts/update_calendar_availability.py
+          status=0
+          python3 ../scripts/update_calendar_availability.py || status=$?
+          # Exit 3 means the failed sources have usable previous intervals.
+          case "$status" in
+            0) ;;
+            3) echo "source_failure=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
           jq -e '.cottages | (.["1"] | type == "array") and (.["2"] | type == "array")' "$file" >/dev/null
           if ! git diff --quiet -- "$file"; then
             git config user.name "github-actions[bot]"
@@ -57,6 +65,16 @@ jobs:
             # Retry if a previous deployment failed.
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
+
+  # Signal failure independently so a healthy cottage can still be published.
+  report-source-failure:
+    needs: sync
+    if: needs.sync.outputs.source_failure == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Збій джерела iCal. Збережено попередні інтервали. Номери котеджів дивіться в журналі sync."
+          exit 1
 
   build:
     needs: sync
@@ -77,6 +95,8 @@ jobs:
         run: |
           mkdir -p public/data
           cp -R images index.html script.js style.css favicon.* robots.txt CNAME public/
+          # Older releases do not include a sitemap.
+          if [ -f sitemap.xml ]; then cp sitemap.xml public/; fi
           cp calendar/data/calendar-availability.json public/data/
           jq -e '.cottages | (.["1"] | type == "array") and (.["2"] | type == "array")' public/data/calendar-availability.json >/dev/null
       - uses: actions/upload-pages-artifact@v4
