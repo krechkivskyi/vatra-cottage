@@ -104,7 +104,7 @@
             <a class="cta" href="tel:+380679466449" id="heroCallButton">Зателефонувати</a>
             <button class="cta phone-flip" id="phoneFlip" type="button" hidden>
               <span class="phone-faces">
-                <span>Показати номер</span>
+                <span>Зателефонувати</span>
                 <span class="phone-back" aria-hidden="true">
                   <span id="phoneNumber"></span>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -112,11 +112,12 @@
                     <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/>
                   </svg>
                 </span>
+                <span class="phone-confirmation" aria-hidden="true">✓ Скопійовано</span>
               </span>
             </button>
             <button class="cta secondary" id="faqBtn" type="button">Часті запитання</button>
           </div>
-          <div id="phoneStatus" role="status"></div>
+          <div id="phoneStatus" class="sr-only" role="status"></div>
           <input id="manualPhone" type="text" aria-label="Номер для копіювання" readonly hidden />
         </div>
         <div class="hero-card">
