@@ -91,14 +91,28 @@ header {
   box-shadow: var(--shadow);
   transition: background-color 0.3s, transform 0.2s;
 }
-.hero .booking-phone { margin: 14px 0 0; font-size: 16px; }
-.booking-phone span {
-  display: inline-block;
-  color: var(--text);
-  font-weight: 600;
-  white-space: nowrap;
-  -webkit-user-select: all;
-  user-select: all;
+.phone-flip[hidden] { display: none; }
+.phone-flip { perspective: 900px; padding-inline: 24px; }
+.phone-faces {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform .45s cubic-bezier(.4, .2, .2, 1);
+}
+.phone-faces > span { grid-area: 1 / 1; backface-visibility: hidden; }
+.phone-back { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.phone-back, .phone-flip.revealed .phone-faces { transform: rotateX(180deg); }
+#phoneStatus:not(:empty) { margin-top: 12px; }
+#manualPhone { margin-top: 6px; padding: 8px; font: inherit; max-width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .phone-faces { transition: none; }
+}
+/* На сенсорних пристроях лишаємо дзвінок, на великих — також копіювання. */
+@media (pointer: fine) and (not (any-pointer: coarse)) {
+  #heroCallButton:has(+ .phone-flip:not([hidden])) { display: none; }
+}
+@media (pointer: coarse) and (max-width: 540px), (pointer: coarse) and (max-height: 540px) {
+  .phone-flip { display: none; }
 }
 .cta.secondary { background: #fdeaea; color: var(--brand-2); }
 .cta:hover,
