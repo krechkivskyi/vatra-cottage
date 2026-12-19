@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-20
+
 ### Додано
 
 - Під адресою котеджів можна відкрити розташування в Google Maps.
@@ -36,6 +38,7 @@
 
 Автоматичні оновлення зайнятості не змінюють версію сайту.
 
-[Unreleased]: https://github.com/krechkivskyi/vatra-cottage/compare/v1.0.1...develop
+[Unreleased]: https://github.com/krechkivskyi/vatra-cottage/compare/v1.1.0...develop
+[1.1.0]: https://github.com/krechkivskyi/vatra-cottage/releases/tag/v1.1.0
 [1.0.1]: https://github.com/krechkivskyi/vatra-cottage/releases/tag/v1.0.1
 [1.0.0]: https://github.com/krechkivskyi/vatra-cottage/releases/tag/v1.0.0
