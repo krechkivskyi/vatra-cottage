@@ -9,9 +9,19 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    });
     gtag('js', new Date());
 
-    gtag('config', 'G-ZYTZPCWGGC');
+    gtag('config', 'G-ZYTZPCWGGC', {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: 'https://vatracottage.com.ua/',
+      page_referrer: ''
+    });
   </script>
   
   <title>Котедж Ватра — Відпочинок у Східниці</title>
@@ -364,6 +374,7 @@
                 <h3>Адреса</h3>
                 <div class="contact-list">
                   <div>вулиця Івана Франка 39Б, смт. Східниця, Дрогобицький район, Львівська область</div>
+                  <a id="mapLink" href="https://www.google.com/maps/search/?api=1&amp;query=49.21988324208854,23.36454388755685" target="_blank" rel="noopener noreferrer">Відкрити в Google Maps ↗</a>
                 </div>
               </div>
             </div>
@@ -393,10 +404,14 @@
     <article class="privacy-card" role="document">
       <h3 id="privacyTitle">Політика приватності</h3>
       <p>
-        На цьому сайті використовується Google Analytics для збору статистики відвідувань. Google може збирати інформацію через
-        файли cookie та інші технології. Детальніше:
+        Ми використовуємо Google Analytics, щоб дізнатися, як часто гості переглядають ціни, календарі,
+        фото й часті запитання, відкривають карту або Viber, показують чи копіюють номер і натискають
+        посилання для дзвінка. За цими діями ми не можемо визначити, чи відбувся дзвінок або бронювання.
+      </p>
+      <p>
+        Для статистики відвідувань Google може використовувати файли cookie та збирати відомості
+        про браузер і пристрій. У налаштуваннях сайту ми вимкнули Google Signals і персоналізацію реклами.
         <a href="https://www.google.com/policies/privacy/partners/" target="_blank" rel="noopener noreferrer">Як Google використовує дані</a>.
-        Ми не збираємо та не зберігаємо персональні дані відвідувачів.
       </p>
     </article>
   </div>

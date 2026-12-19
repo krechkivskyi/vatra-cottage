@@ -1,3 +1,30 @@
+// Передаємо тільки назву дії, місце на сторінці та відомий номер котеджу.
+function trackAction(name, placement, cottage) {
+  const params = { placement };
+  if (cottage === '1' || cottage === '2') params.cottage_id = cottage;
+  try {
+    window.gtag?.('event', name, params);
+  } catch {
+    // Збій аналітики не має переривати дію гостя.
+  }
+}
+
+// Автоматичний обробник GA4 на document додає link_url з номером Viber.
+// Зберігаємо стандартний перехід браузера, зупиняємо лише спливання події.
+function trackLinks(selector, name, placement) {
+  document.querySelectorAll(selector).forEach(link => {
+    link.addEventListener('click', event => {
+      event.stopPropagation();
+      trackAction(name, placement);
+    });
+    link.addEventListener('auxclick', event => event.stopPropagation());
+  });
+}
+trackLinks('#heroCallButton', 'phone_click', 'hero');
+trackLinks('#contacts a[href^="tel:"]', 'phone_click', 'contacts');
+trackLinks('a[href^="viber:"]', 'viber_click', 'contacts');
+trackLinks('#mapLink', 'map_click', 'contacts');
+
 // Роки у футері
 document.addEventListener('DOMContentLoaded', () => {
   const y = document.getElementById('year');
@@ -37,12 +64,14 @@ if (phoneFlip && callLink) {
       phoneFlip.classList.add('revealed');
       phoneFlip.setAttribute('aria-label', `Скопіювати номер ${number}`);
       phoneFlip.title = 'Скопіювати номер';
+      trackAction('phone_reveal', 'hero');
       return;
     }
 
     phoneFlip.setAttribute('aria-disabled', 'true');
     try {
       await navigator.clipboard.writeText(number);
+      trackAction('phone_copy', 'hero');
       manual.hidden = true;
       status.className = 'sr-only';
       status.textContent = 'Скопійовано';
@@ -339,6 +368,7 @@ gallery?.addEventListener('click', (e) => {
     const arr = imgs.map(img => ({src: img.src, alt: img.alt}));
     const idx = imgs.indexOf(t);
     openGallery(arr, idx);
+    trackAction('gallery_open', 'gallery');
   }
 });
 lightboxPrev?.addEventListener('click', (e) => {
@@ -448,6 +478,7 @@ document.querySelectorAll('.card-gallery').forEach(gal => {
   gal.addEventListener('click', () => {
     const arr = Array.from(imgs).map(img => ({src: img.src, alt: img.alt}));
     openGallery(arr, idx);
+    trackAction('gallery_open', 'card', gal.closest('.card')?.querySelector('.price-btn')?.dataset.cottage);
   });
   show(0);
 });
@@ -836,6 +867,7 @@ const faqLightbox = document.getElementById('faqLightbox');
 const faqLightboxClose = document.getElementById('faqLightboxClose');
 
 function openFaq(){
+  trackAction('faq_open', 'hero');
   faqLightbox?.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -971,7 +1003,10 @@ function closePrices(){
 }
 
 document.querySelectorAll('.price-btn').forEach(btn => {
-  btn.addEventListener('click', () => openPrices(btn.dataset.cottage));
+  btn.addEventListener('click', () => {
+    trackAction('prices_open', 'card', btn.dataset.cottage);
+    openPrices(btn.dataset.cottage);
+  });
 });
 priceLightboxClose?.addEventListener('click', closePrices);
 priceLightbox?.addEventListener('click', (e) => { if(e.target === priceLightbox) closePrices(); });
@@ -1127,7 +1162,10 @@ function closeCalendar(){
 }
 
 document.querySelectorAll('.calendar-btn').forEach(btn => {
-  btn.addEventListener('click', () => openCalendar(btn.dataset.cottage));
+  btn.addEventListener('click', () => {
+    trackAction('calendar_open', 'card', btn.dataset.cottage);
+    openCalendar(btn.dataset.cottage);
+  });
 });
 calendarLightboxClose?.addEventListener('click', closeCalendar);
 calendarLightbox?.addEventListener('click', (e) => {
