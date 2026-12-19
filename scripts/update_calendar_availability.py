@@ -20,14 +20,8 @@ COTTAGE_SOURCES: Dict[str, str] = {
 }
 
 
-def _validate_sources(sources: Dict[str, str]) -> Dict[str, str]:
-    missing = [cid for cid, url in sources.items() if not url]
-    if missing:
-        sys.stderr.write(
-            'Відсутні обов\'язкові секрети для календарів: ' + ', '.join(sorted(missing)) + '\n'
-        )
-        sys.exit(1)
-    return sources
+# The workflow can publish valid updates before reporting a source failure.
+SOURCE_FAILURE = 3
 
 
 def _unfold_ics_lines(text: str) -> Iterable[str]:
@@ -77,40 +71,48 @@ def _to_date(value: datetime) -> date:
 
 def _parse_events(text: str) -> List[Tuple[date, date]]:
     events: List[Tuple[date, date]] = []
-    in_event = False
+    components: List[str] = []
     event_data: Dict[str, str] = {}
+    finished = False
 
-    for line in _unfold_ics_lines(text):
-        if line == 'BEGIN:VEVENT':
-            in_event = True
-            event_data = {}
+    for line in _unfold_ics_lines(text.lstrip('\ufeff')):
+        if not line:
             continue
-        if line == 'END:VEVENT':
-            in_event = False
-            start_raw = event_data.get('DTSTART')
-            end_raw = event_data.get('DTEND')
-            if not start_raw or not end_raw:
-                continue
-            try:
-                start_dt = _parse_ics_datetime(start_raw)
-                end_dt = _parse_ics_datetime(end_raw)
-            except ValueError:
-                continue
-            start_date = _to_date(start_dt)
-            end_date = _to_date(end_dt)
-            if end_date <= start_date:
-                continue
-            events.append((start_date, end_date))
-            continue
-        if not in_event:
-            continue
-        if ':' not in line:
-            continue
-        key, value = line.split(':', 1)
-        field = key.split(';', 1)[0].strip().upper()
-        if field in {'DTSTART', 'DTEND'}:
+        key, separator, value = line.partition(':')
+        field = key.split(';', 1)[0].upper()
+        if finished or not separator or not field:
+            raise ValueError('Invalid calendar line')
+        if field == 'BEGIN':
+            component = value.upper()
+            if not components and component != 'VCALENDAR':
+                raise ValueError('Expected VCALENDAR')
+            if components and component == 'VCALENDAR':
+                raise ValueError('Nested calendar')
+            if component == 'VEVENT':
+                if components != ['VCALENDAR']:
+                    raise ValueError('Nested event')
+                event_data = {}
+            components.append(component)
+        elif not components:
+            raise ValueError('Missing calendar')
+        elif field == 'END':
+            component = components.pop()
+            if component != value.upper():
+                raise ValueError('Unmatched component')
+            if component == 'VEVENT':
+                start = _to_date(_parse_ics_datetime(event_data.get('DTSTART', '')))
+                end = _to_date(_parse_ics_datetime(event_data.get('DTEND', '')))
+                if end <= start:
+                    raise ValueError('Invalid interval')
+                events.append((start, end))
+            finished = not components
+        elif field in {'DTSTART', 'DTEND'} and components[-1] == 'VEVENT':
+            if field in event_data:
+                raise ValueError('Duplicate date')
             event_data[field] = value.strip()
 
+    if not finished:
+        raise ValueError('Incomplete calendar')
     return events
 
 
@@ -133,63 +135,63 @@ def _fetch_ics(url: str) -> str:
     request = Request(url, headers={'User-Agent': 'availability-sync/1.0'})
     with urlopen(request, timeout=30) as response:  # nosec B310
         charset = response.headers.get_content_charset() or 'utf-8'
-        return response.read().decode(charset, errors='ignore')
+        return response.read().decode(charset)
 
 
-def _collect_cottages(
-    sources: Dict[str, str],
-    existing: Optional[Dict[str, object]] = None,
-) -> Dict[str, List[Dict[str, str]]]:
-    cottages: Dict[str, List[Dict[str, str]]] = {}
-    existing_cottages: Dict[str, object] = {}
-    if isinstance(existing, dict):
-        maybe_cottages = existing.get('cottages')
-        if isinstance(maybe_cottages, dict):
-            existing_cottages = maybe_cottages
-
-    for cottage_id, url in sources.items():
+def _valid_intervals(intervals: object) -> bool:
+    if not isinstance(intervals, list):
+        return False
+    for item in intervals:
+        if not isinstance(item, dict) or set(item) != {'start', 'end'}:
+            return False
         try:
-            ics_text = _fetch_ics(url)
-            intervals = _merge_intervals(_parse_events(ics_text))
-        except Exception as exc:  # pylint: disable=broad-except
-            sys.stderr.write(f'Не вдалося оновити календар {cottage_id}: {exc}\n')
-            previous = existing_cottages.get(cottage_id)
-            if isinstance(previous, list):
-                cottages[cottage_id] = previous
+            start = date.fromisoformat(item['start'])
+            end = date.fromisoformat(item['end'])
+        except (TypeError, ValueError):
+            return False
+        if start >= end or start.isoformat() != item['start'] or end.isoformat() != item['end']:
+            return False
+    return True
+
+
+def main() -> int:
+    previous = {}
+    if DATA_PATH.exists():
+        previous = json.loads(DATA_PATH.read_text(encoding='utf-8'))['cottages']
+
+    cottages = {}
+    failed = []
+    for cottage_id, url in COTTAGE_SOURCES.items():
+        try:
+            if not url:
+                raise ValueError('Missing source')
+            intervals = _merge_intervals(_parse_events(_fetch_ics(url)))
+        except Exception as exc:
+            # Exception messages may contain secret URLs or private event data.
+            print(f'Не вдалося оновити календар {cottage_id} ({type(exc).__name__}).',
+                  file=sys.stderr)
+            failed.append(cottage_id)
+            if _valid_intervals(previous.get(cottage_id)):
+                cottages[cottage_id] = previous[cottage_id]
             continue
 
         cottages[cottage_id] = [
-            {
-                'start': start.strftime(ISO_DATE),
-                'end': end.strftime(ISO_DATE),
-            }
+            {'start': start.strftime(ISO_DATE), 'end': end.strftime(ISO_DATE)}
             for start, end in intervals
         ]
 
-    return cottages
+    if cottages.keys() != COTTAGE_SOURCES.keys():
+        print('Бракує попередніх даних. Файл не оновлено.', file=sys.stderr)
+        return 1
 
-
-def main() -> None:
-    sources = _validate_sources(COTTAGE_SOURCES)
-    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    existing: Optional[Dict[str, object]] = None
-    if DATA_PATH.exists():
-        try:
-            existing = json.loads(DATA_PATH.read_text(encoding='utf-8'))
-        except json.JSONDecodeError:
-            existing = None
-
-    cottages = _collect_cottages(sources, existing)
-
-    previous_cottages: Dict[str, object] = {}
-    if isinstance(existing, dict):
-        maybe_prev = existing.get('cottages')
-        if isinstance(maybe_prev, dict):
-            previous_cottages = maybe_prev
-
-    if cottages == previous_cottages:
+    if failed:
+        print('Збережено попередні інтервали для котеджів ' + ', '.join(failed),
+              file=sys.stderr)
+    if cottages == previous:
+        if failed:
+            return SOURCE_FAILURE
         print('Дані календарів не змінилися. Оновлення не потрібне.')
-        return
+        return 0
 
     payload = {
         'generatedAt': datetime.now(timezone.utc).isoformat(),
@@ -197,9 +199,11 @@ def main() -> None:
     }
 
     new_content = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True)
+    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
     DATA_PATH.write_text(new_content + '\n', encoding='utf-8')
-    print('Оновлено дані календарів.')
+    print('Оновлено файл календарів.')
+    return SOURCE_FAILURE if failed else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
