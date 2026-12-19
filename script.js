@@ -1035,6 +1035,28 @@ const calendarLightboxClose = document.getElementById('calendarLightboxClose');
 const AVAILABILITY_PATH = 'data/calendar-availability.json';
 let calendarRequest = 0;
 let activeCalendar;
+let fullCalendarPromise;
+
+function loadFullCalendar(){
+  if(fullCalendarPromise) return fullCalendarPromise;
+
+  fullCalendarPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js';
+    function fail(){
+      script.remove();
+      fullCalendarPromise = null;
+      reject(new Error('Не вдалося завантажити FullCalendar'));
+    }
+    script.onerror = fail;
+    script.onload = () => {
+      if(typeof window.FullCalendar?.Calendar !== 'function') return fail();
+      resolve();
+    };
+    document.head.appendChild(script);
+  });
+  return fullCalendarPromise;
+}
 
 async function loadIntervals(id){
   const response = await fetch(AVAILABILITY_PATH, { cache: 'no-store' });
@@ -1090,7 +1112,7 @@ async function openCalendar(id){
   let intervals;
   let message;
   try {
-    intervals = await loadIntervals(cottageId);
+    [intervals] = await Promise.all([loadIntervals(cottageId), loadFullCalendar()]);
     if(intervals == null){
       message = 'Дані про зайнятість цього котеджу відсутні.';
     } else if(!Array.isArray(intervals) || !intervals.every(validInterval)){
