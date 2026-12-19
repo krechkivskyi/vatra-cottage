@@ -8,32 +8,56 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Перший клік показує номер, наступні копіюють його без запуску дзвінка.
+// На смартфоні залишаємо прямий дзвінок в обох орієнтаціях.
 const phoneFlip = document.getElementById('phoneFlip');
 const callLink = document.getElementById('heroCallButton');
 if (phoneFlip && callLink) {
   const number = callLink.href.slice('tel:'.length);
   const status = document.getElementById('phoneStatus');
   const manual = document.getElementById('manualPhone');
-  let resetStatus;
+  const phoneScreen = window.matchMedia(
+    '(pointer: coarse) and (max-width: 540px), (pointer: coarse) and (max-height: 540px)'
+  );
+  function updateCallAction() {
+    callLink.hidden = !phoneScreen.matches;
+    phoneFlip.hidden = phoneScreen.matches;
+    if (phoneScreen.matches) {
+      manual.hidden = true;
+      status.textContent = '';
+    }
+  }
 
   document.getElementById('phoneNumber').textContent = number;
-  phoneFlip.hidden = false;
+  updateCallAction();
+  phoneScreen.addEventListener('change', updateCallAction);
   phoneFlip.addEventListener('click', async () => {
+    if (phoneFlip.hasAttribute('aria-disabled')) return;
     if (!phoneFlip.classList.contains('revealed')) {
+      phoneFlip.classList.remove('copied');
       phoneFlip.classList.add('revealed');
       phoneFlip.setAttribute('aria-label', `Скопіювати номер ${number}`);
       phoneFlip.title = 'Скопіювати номер';
       return;
     }
 
-    clearTimeout(resetStatus);
+    phoneFlip.setAttribute('aria-disabled', 'true');
     try {
       await navigator.clipboard.writeText(number);
       manual.hidden = true;
+      status.className = 'sr-only';
       status.textContent = 'Скопійовано';
-      resetStatus = setTimeout(() => { status.textContent = ''; }, 2000);
+      phoneFlip.classList.add('copied');
+      phoneFlip.removeAttribute('title');
+      phoneFlip.setAttribute('aria-label', 'Скопійовано');
+      setTimeout(() => {
+        phoneFlip.classList.remove('revealed');
+        phoneFlip.removeAttribute('aria-label');
+        phoneFlip.removeAttribute('aria-disabled');
+        status.textContent = '';
+      }, 2000);
     } catch {
+      phoneFlip.removeAttribute('aria-disabled');
+      status.className = 'manual-copy';
       status.textContent = 'Скопіюйте номер вручну';
       manual.value = number;
       manual.hidden = false;
