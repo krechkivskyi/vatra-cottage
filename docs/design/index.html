@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ватра · Вибір концепції</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<aside aria-label="Варіанти дизайну">
+  <a href="?v=forest">Сучасні Карпати</a>
+  <a href="?v=fire">Тепло Ватри</a>
+  <a href="?v=light">Мінімалізм</a>
+</aside>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path class="mountain" d="M2 39 18 12l6 10 6-10 16 27M11 39l13-17 13 17"/>
+      <path class="flame" d="M24 1c6 14-3 15 4 23 5-3 5-8 5-8 16 18 4 30-9 30-14 0-22-13-11-28 0 4 2 6 3 7C13 14 23 12 24 1Z"/>
+      <path class="spark" d="M24 26c0 6-11 13 0 20 10-4 6-12 0-20"/>
+    </svg>Ватра
+  </div>
+  <nav><a href="#cottages">Котеджі</a><span>Галерея</span><span>Відгуки</span><span>Контакти</span></nav>
+  <button class="call"><svg viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4q0 2-4 1Q4 18 3 6q-.5-3 1-3Z"/></svg>Зателефонувати</button>
+  <span class="menu" aria-hidden="true"></span>
+</header>
+<main>
+  <section class="hero">
+    <img alt="Територія котеджів Ватра у Східниці">
+    <div class="intro">
+      <div class="place"><svg viewBox="0 0 24 24"><path d="M12 22Q4 14 4 10a8 8 0 1 1 16 0q0 4-8 12Z"/><circle cx="12" cy="10" r="2.7"/></svg>Східниця · Карпати</div>
+      <h1></h1>
+      <p>Два котеджі на 4 та 6 гостей<br>Від 2 500 грн за ніч для 1–2 гостей</p>
+      <a class="primary" href="#cottages">Обрати котедж <svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
+    </div>
+  </section>
+  <section id="cottages">
+    <h2>Наші котеджі</h2>
+    <div class="cards"></div>
+  </section>
+</main>
+<footer>Макет 3.1 · Працюють перемикання дизайну, перехід до карток і перегляд фото. Решта дій показана для прикладу.</footer>
+<script>
+const concepts = {
+  forest: ['general2-1800', 'Котеджі «Ватра»<br>у горах'],
+  fire: ['general5-1200', 'Теплі вечори<br>у «Ватрі»'],
+  light: ['general3-1200', 'Ватра. Східниця']
+};
+const variant = new URLSearchParams(location.search).get('v');
+const theme = Object.hasOwn(concepts, variant) ? variant : 'forest';
+document.body.className = theme;
+document.querySelector('aside a[href="?v=' + theme + '"]').ariaCurrent = 'page';
+const [photo, title] = concepts[theme];
+document.querySelector('.hero img').src = '../../images/preview/' + photo + '.webp';
+document.querySelector('h1').innerHTML = title;
+for (const [id, capacity, feature, start] of [[1, 6, 'Піч на дровах', 8], [2, 4, 'Сауна', 6]]) {
+  const card = document.createElement('article');
+  card.innerHTML = `
+    <div class="gallery">
+      <img alt="Інтер’єр котеджу №${id}">
+      <button aria-label="Попереднє фото котеджу №${id}">‹</button>
+      <button aria-label="Наступне фото котеджу №${id}">›</button>
+      <small aria-live="polite"></small>
+    </div>
+    <div class="details">
+      <h3>Котедж №${id}</h3>
+      <div class="features">До ${capacity} гостей <b>·</b> ${feature} <b>·</b> Wi-Fi</div>
+      <div class="rate"><strong>2 500 грн</strong> / ніч для 1–2 гостей</div>
+      <div class="actions">
+        <button class="primary"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Вільні дати</button>
+        <button>Усі ціни</button>
+      </div>
+    </div>`;
+  let index = 0;
+  function show(step) {
+    index = (index + step + 8) % 8;
+    const number = (start - 1 + index) % 8 + 1;
+    card.querySelector('img').src = '../../images/preview/cottage' + id + '-' + number + '-1200.webp';
+    card.querySelector('small').textContent = (index + 1) + ' / 8';
+  }
+  card.querySelectorAll('.gallery button').forEach((button, i) => button.onclick = () => show(i ? 1 : -1));
+  show(0);
+  document.querySelector('.cards').append(card);
+}
+</script>
+</body>
+</html>
