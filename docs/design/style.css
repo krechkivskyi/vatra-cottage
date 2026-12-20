@@ -18,8 +18,9 @@ header { padding:0 var(--pad); height:88px; justify-content:space-between }
 .brand { font:600 36px var(--display); letter-spacing:-.045em; gap:8px }
 svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 .brand svg { width:39px; height:44px; stroke-width:3 }
-.flame { fill:var(--accent); stroke:none; transform:translate(13px,21px) scale(.46) }
-.spark { fill:var(--paper); stroke:none; transform:translate(13px,21px) scale(.46) }
+.flame, .spark { display:none; stroke:none }
+.flame { fill:var(--accent) }
+.spark { fill:var(--paper) }
 nav { gap:3vw; font-size:15px; font-weight:650 }
 button, .primary {
   border:1px solid; border-radius:calc(var(--radius) * .65); background:transparent;
@@ -58,8 +59,8 @@ strong { font-size:22px }
 .actions { gap:12px; margin-top:20px }
 .actions button { flex:1; padding:0 }
 .fire { --ink:#512b20; --paper:#fff3df; --accent:#a43d21; --radius:40px }
-.fire .mountain, .light .flame, .light .spark { display:none }
-.fire .flame, .fire .spark { transform:none }
+.fire .mountain { display:none }
+.fire .flame, .fire .spark { display:inline }
 .fire .hero { display:grid; grid-template-columns:46% 54%; align-items:center; padding:32px var(--pad) 0 }
 .fire .intro { grid-area:1/1; padding:30px 0 }
 .fire .hero img { border-radius:50% 50% 12px 12px; aspect-ratio:1.14; height:auto; object-position:66% }
